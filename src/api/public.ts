@@ -5,12 +5,18 @@ export type ApiVenue = {
   name: string
   area: string
   sport: string
+  maxPlayers: number
+  surface?: string
+  floodlights?: boolean
+  pricePerHour?: number
 }
 
 export type ApiGame = {
   _id: string
-  venueId: string
+  venueId: string | Pick<ApiVenue, '_id' | 'name' | 'area' | 'sport'>
+  organiserId: string | { _id: string; name?: string }
   venue: ApiVenue | null
+  organiser?: { _id: string; name: string } | null
   sport: string
   level: string
   startsAt: string
@@ -22,6 +28,16 @@ export type ApiGame = {
   confirmed: number
   waiting: number
   spotsLeft: number
+}
+
+export type ApiGameInput = {
+  venueId: string
+  level: 'Casual' | 'Competitive'
+  startsAt: string
+  durationMinutes: number
+  playersNeeded: number
+  costPerPlayer: number
+  notes: string
 }
 
 export type GameFilters = { q?: string; sport?: string; level?: string; when?: string }

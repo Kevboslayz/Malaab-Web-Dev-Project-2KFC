@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { createGame as postGame, RequestError, updateGame as patchGame } from '../api/client'
+import { fetchGame, fetchVenues, hasApi, type ApiGame, type ApiVenue } from '../api/public'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Field from '../components/Field'
 import Layout from '../components/Layout'
 import { fieldLabel, inputValid, pageTitle, primaryButton, secondaryButton, sizeNormal } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useGames } from '../context/GamesContext'
-import type { Game } from '../data/mockData'
+import type { Game, Venue } from '../data/mockData'
 
 type Values = {
   venueId: string
@@ -48,17 +50,88 @@ function valuesFor(game?: Game): Values {
   }
 }
 
+function valuesForApi(game: ApiGame): Values {
+  const startsAt = new Date(game.startsAt)
+  const venueId = typeof game.venueId === 'string' ? game.venueId : game.venueId?._id
+  return {
+    venueId: venueId ?? '',
+    date: dateValue(startsAt),
+    time: `${String(startsAt.getHours()).padStart(2, '0')}:${String(startsAt.getMinutes()).padStart(2, '0')}`,
+    playersNeeded: String(game.playersNeeded),
+    costPerPlayer: String(game.costPerPlayer),
+    level: game.level === 'Competitive' ? 'Competitive' : 'Casual',
+    notes: game.notes,
+  }
+}
+
+function organiserIdOf(game: ApiGame) {
+  return typeof game.organiserId === 'string' ? game.organiserId : game.organiserId?._id
+}
+
+function isGameSport(sport: string): sport is Game['sport'] {
+  return sport === 'Basketball' || sport === 'Football' || sport === 'Padel'
+}
+
+function idOfVenue(venue: Venue | ApiVenue) {
+  return 'id' in venue ? venue.id : venue._id
+}
+
 export default function CreateGame() {
-  const { currentUser } = useAuth()
+  const { currentUser, ready } = useAuth()
   const { games, venues, createGame, updateGame, signups } = useGames()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const editId = params.get('edit')
-  const existingGame = editId ? games.find((game) => game.id === editId) : undefined
+  const existingGame = !hasApi && editId ? games.find((game) => game.id === editId) : undefined
   const [values, setValues] = useState(() => valuesFor(existingGame))
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitted, setSubmitted] = useState(false)
   const [discardPrompt, setDiscardPrompt] = useState(false)
+  const [apiVenues, setApiVenues] = useState<ApiVenue[]>([])
+  const [apiGame, setApiGame] = useState<ApiGame | null>(null)
+  const [dataLoading, setDataLoading] = useState(hasApi)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!hasApi || !ready || !currentUser) {
+      setDataLoading(false)
+      return
+    }
+
+    let active = true
+    setDataLoading(true)
+    setLoadError(null)
+    Promise.all([fetchVenues(), editId ? fetchGame(editId) : Promise.resolve(null)])
+      .then(([loadedVenues, loadedGame]) => {
+        if (!active) return
+        if (loadedGame && organiserIdOf(loadedGame) !== currentUser.id) {
+          throw new RequestError(403, 'You do not organise this game.')
+        }
+        setApiVenues(loadedVenues)
+        setApiGame(loadedGame)
+        if (loadedGame) setValues(valuesForApi(loadedGame))
+      })
+      .catch((error: unknown) => {
+        if (active) setLoadError(error instanceof Error ? error.message : 'Could not load the game form.')
+      })
+      .finally(() => {
+        if (active) setDataLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [currentUser?.id, editId, ready])
+
+  if (!ready || (hasApi && currentUser && dataLoading)) {
+    return (
+      <Layout footerCode="CSC443-F26 · T07 · S05 · rev A">
+        <p role="status" className="text-sm text-muted">Loading the game form…</p>
+      </Layout>
+    )
+  }
 
   if (!currentUser) {
     const next = editId ? `/create?edit=${encodeURIComponent(editId)}` : '/create'
@@ -67,7 +140,19 @@ export default function CreateGame() {
 
   const organiserId = currentUser.id
 
-  if (editId && (!existingGame || existingGame.organiserId !== currentUser.id)) {
+  if (hasApi && loadError) {
+    return (
+      <Layout footerCode="CSC443-F26 · T07 · S05 · rev A">
+        <h1 className={pageTitle}>Game form unavailable</h1>
+        <p role="alert" className="mt-4 max-w-prose text-sm text-red-300">{loadError}</p>
+        <Link to="/my-games/organising" className={`${primaryButton} ${sizeNormal} mt-7`}>
+          Back to organising
+        </Link>
+      </Layout>
+    )
+  }
+
+  if (editId && !hasApi && (!existingGame || existingGame.organiserId !== currentUser.id)) {
     return (
       <Layout footerCode="CSC443-F26 · T07 · S05 · rev A">
         <h1 className={pageTitle}>Game not available</h1>
@@ -81,15 +166,22 @@ export default function CreateGame() {
     )
   }
 
-  const selectedVenue = venues.find((venue) => venue.id === values.venueId)
-  const hasChanges = JSON.stringify(values) !== JSON.stringify(valuesFor(existingGame))
-  const confirmedCount = existingGame
+  const formGame = hasApi ? apiGame : existingGame
+  const formVenues: (Venue | ApiVenue)[] = hasApi ? apiVenues : venues
+  const selectedVenue = formVenues.find((venue) => idOfVenue(venue) === values.venueId)
+  const initialValues =
+    hasApi && apiGame ? valuesForApi(apiGame) : valuesFor(existingGame)
+  const hasChanges = JSON.stringify(values) !== JSON.stringify(initialValues)
+  const confirmedCount = hasApi
+    ? apiGame?.confirmed ?? 0
+    : existingGame
     ? signups.filter((signup) => signup.gameId === existingGame.id && signup.status === 'confirmed').length
     : 0
 
   function setValue<Key extends keyof Values>(key: Key, value: Values[Key]) {
     setValues((previous) => ({ ...previous, [key]: value }))
     setErrors((previous) => ({ ...previous, [key]: undefined }))
+    setSubmitError(null)
   }
 
   function validate(): FieldErrors {
@@ -120,9 +212,10 @@ export default function CreateGame() {
     return next
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitted(true)
+    setSubmitError(null)
     const nextErrors = validate()
     setErrors(nextErrors)
     const firstInvalid = (Object.keys(nextErrors) as (keyof Values)[])[0]
@@ -131,16 +224,59 @@ export default function CreateGame() {
       return
     }
     if (!selectedVenue) return
+    const sport = selectedVenue.sport
+    if (!isGameSport(sport)) {
+      setSubmitError('This venue has an unsupported sport. Choose another venue.')
+      return
+    }
 
     const details = {
-      venueId: selectedVenue.id,
-      sport: selectedVenue.sport,
+      venueId: idOfVenue(selectedVenue),
+      sport,
       level: values.level,
       startsAt: new Date(`${values.date}T${values.time}`),
-      durationMinutes: existingGame?.durationMinutes ?? 90,
+      durationMinutes: formGame?.durationMinutes ?? 90,
       playersNeeded: Number(values.playersNeeded),
       costPerPlayer: Number(values.costPerPlayer),
       notes: values.notes.trim(),
+    }
+
+    if (hasApi) {
+      const payload = {
+        venueId: details.venueId,
+        level: details.level,
+        startsAt: details.startsAt.toISOString(),
+        durationMinutes: details.durationMinutes,
+        playersNeeded: details.playersNeeded,
+        costPerPlayer: details.costPerPlayer,
+        notes: details.notes,
+      }
+      setSaving(true)
+      try {
+        if (editId) {
+          await patchGame(editId, payload)
+        } else {
+          await postGame(payload)
+        }
+        navigate('/my-games/organising')
+      } catch (error: unknown) {
+        if (error instanceof RequestError) {
+          const details = error.details ?? {}
+          setErrors((previous) => ({
+            ...previous,
+            venueId: details.venueId,
+            date: details.startsAt,
+            playersNeeded: details.playersNeeded,
+            costPerPlayer: details.costPerPlayer,
+          }))
+          setSubmitError(error.message)
+        } else {
+          setSubmitError(error instanceof Error ? error.message : 'Could not save this game.')
+        }
+      } finally {
+        setSaving(false)
+      }
+      return
     }
 
     if (existingGame) {
@@ -163,7 +299,7 @@ export default function CreateGame() {
 
   return (
     <Layout footerCode="CSC443-F26 · T07 · S05 · rev A">
-      <h1 className={pageTitle}>{existingGame ? 'Edit game' : 'Start a game'}</h1>
+      <h1 className={pageTitle}>{formGame ? 'Edit game' : 'Start a game'}</h1>
       <p className="mt-3 max-w-prose text-sm text-muted">
         You have the pitch. Say when, how many you need, and what it costs each.
       </p>
@@ -176,7 +312,7 @@ export default function CreateGame() {
               id="game-venueId"
               value={values.venueId}
               onChange={(event) => {
-                const venue = venues.find((item) => item.id === event.target.value)
+                const venue = formVenues.find((item) => idOfVenue(item) === event.target.value)
                 setValue('venueId', event.target.value)
                 if (venue && Number(values.playersNeeded) > venue.maxPlayers) {
                   setValue('playersNeeded', String(venue.maxPlayers))
@@ -187,8 +323,8 @@ export default function CreateGame() {
               aria-describedby={showError('venueId') ? 'game-venueId-msg' : 'game-venueId-hint'}
             >
               <option value="">Select a venue</option>
-              {venues.map((venue) => (
-                <option key={venue.id} value={venue.id}>{venue.name} · {venue.area}</option>
+              {formVenues.map((venue) => (
+                <option key={idOfVenue(venue)} value={idOfVenue(venue)}>{venue.name} · {venue.area}</option>
               ))}
             </select>
             <p
@@ -273,11 +409,12 @@ export default function CreateGame() {
 
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
           <button type="submit" className={`${primaryButton} ${sizeNormal}`}>
-            {existingGame ? 'Save changes' : 'Put the game up'}
+            {saving ? 'Saving…' : formGame ? 'Save changes' : 'Put the game up'}
           </button>
-          <button type="button" onClick={leaveForm} className={`${secondaryButton} ${sizeNormal}`}>
+          <button type="button" onClick={leaveForm} disabled={saving} className={`${secondaryButton} ${sizeNormal}`}>
             Cancel
           </button>
+          {submitError && <p role="alert" className="w-full text-xs font-semibold text-red-300">{submitError}</p>}
           {Object.values(errors).some(Boolean) && submitted && (
             <span role="alert" className="text-xs font-semibold text-red-300">
               {Object.values(errors).filter(Boolean).length} {Object.values(errors).filter(Boolean).length === 1 ? 'field needs' : 'fields need'} attention
