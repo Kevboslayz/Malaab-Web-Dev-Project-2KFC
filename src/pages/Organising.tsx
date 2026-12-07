@@ -5,8 +5,7 @@ import {
   cancelSignup as apiCancelSignup,
   fetchGameSignups,
 } from '../api/client'
-import { fetchGames, hasApi, type ApiGame } from '../api/public'
-import type { ApiGameSignup } from '../api/client'
+import { fetchGames, hasApi, type ApiGame, type ApiGameSignup } from '../api/public'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Layout from '../components/Layout'
 import {

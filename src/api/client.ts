@@ -4,7 +4,7 @@
 //   2. turns any failure into an ApiError with the server's message,
 //   3. on a 401 for a request that carried a token (expired, forged, account
 //      deleted), forgets the token and tells AuthContext to sign out.
-import { ApiError, type ApiGame, type ApiGameInput } from './public'
+import { ApiError, fetchGame, type ApiGame, type ApiGameInput, type ApiGameSignup } from './public'
 
 // Kevin's ApiError plus the per-field messages the server sends on a 400/409,
 // e.g. { email: 'An account already uses this address' }.
@@ -119,16 +119,6 @@ export type CancelSignupResponse = {
   promoted?: { playerId?: string; playerName?: string; player?: { name?: string } } | null
 }
 
-export type ApiGameSignup = {
-  _id: string
-  status: 'confirmed' | 'waitlisted'
-  signedUpAt: string
-  queuePosition?: number | null
-  playerId?: string | { _id: string; name?: string }
-  player?: { _id: string; name: string }
-  playerName?: string
-}
-
 // ---- Endpoints -------------------------------------------------------------
 export const register = (input: {
   name: string
@@ -153,8 +143,16 @@ export const updateGame = (gameId: string, input: Partial<ApiGameInput>) =>
 export const cancelGame = (gameId: string) =>
   apiRequest<null>(`/games/${encodeURIComponent(gameId)}`, 'DELETE')
 
-export const fetchGameSignups = (gameId: string) =>
-  apiRequest<ApiGameSignup[]>(`/games/${encodeURIComponent(gameId)}/signups`)
+export async function fetchGameSignups(gameId: string): Promise<ApiGameSignup[]> {
+  const game = await fetchGame(gameId)
+  return [
+    ...(game.confirmedRoster ?? []),
+    ...(game.waitlist ?? []).map((signup, index) => ({
+      ...signup,
+      queuePosition: signup.position ?? index + 1,
+    })),
+  ]
+}
 
 export const cancelSignup = (signupId: string) =>
   apiRequest<CancelSignupResponse | null>(`/signups/${encodeURIComponent(signupId)}`, 'DELETE')

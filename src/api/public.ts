@@ -11,6 +11,17 @@ export type ApiVenue = {
   pricePerHour?: number
 }
 
+export type ApiGameSignup = {
+  _id: string
+  status: 'confirmed' | 'waitlisted'
+  signedUpAt: string
+  position?: number | null
+  queuePosition?: number | null
+  playerId?: string | { _id: string; name?: string }
+  player?: { _id: string; name: string }
+  playerName?: string
+}
+
 export type ApiGame = {
   _id: string
   venueId: string | Pick<ApiVenue, '_id' | 'name' | 'area' | 'sport'>
@@ -28,6 +39,8 @@ export type ApiGame = {
   confirmed: number
   waiting: number
   spotsLeft: number
+  confirmedRoster?: ApiGameSignup[]
+  waitlist?: ApiGameSignup[]
 }
 
 export type ApiGameInput = {
