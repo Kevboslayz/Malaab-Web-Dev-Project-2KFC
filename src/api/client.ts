@@ -156,3 +156,6 @@ export async function fetchGameSignups(gameId: string): Promise<ApiGameSignup[]>
 
 export const cancelSignup = (signupId: string) =>
   apiRequest<CancelSignupResponse | null>(`/signups/${encodeURIComponent(signupId)}`, 'DELETE')
+
+export const joinGame = (gameId: string) =>
+  apiRequest<ApiGameSignup>(`/games/${encodeURIComponent(gameId)}/signups`, 'POST', {})

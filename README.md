@@ -40,7 +40,7 @@ full team plan is in [`PHASE2-PLAN.md`](./PHASE2-PLAN.md).
 | Kevin Assi | `src/app.js`, `src/server.js`, `src/config/`, `src/middleware/`, `src/utils/`, `src/models/Venue.js`, `src/models/Game.js`, `src/routes/venues.js`, `src/routes/games.js`, `src/data/`, `src/scripts/seed.js` | `src/api/public.ts`, `src/hooks/usePublicGames.ts`, `src/components/ApiGameCard.tsx`, `src/components/AsyncState.tsx`, `src/pages/Home.tsx`, `src/pages/Browse.tsx` |
 | Keven Abi Frem | `src/models/User.js`, auth routes/middleware | `src/pages/Auth.tsx`, `src/pages/Playing.tsx`, `src/context/AuthContext.tsx`, authenticated API client |
 | Christian Nehman | `src/routes/games.write.js`, ownership middleware | `src/pages/CreateGame.tsx`, `src/pages/Organising.tsx` |
-| Francois Seif | `src/models/Signup.js`, `src/routes/signups.js`, house rule | `src/pages/GameDetail.tsx`, `src/pages/Venue.tsx` |
+| Francois Seif | `src/models/Signup.js`, `src/routes/signups.js`, house rule | `src/pages/GameDetail.tsx`, `src/pages/Venue.tsx`, `src/components/ApiRoster.tsx` |
 
 Every member commits their own work from their own GitHub account.
 
