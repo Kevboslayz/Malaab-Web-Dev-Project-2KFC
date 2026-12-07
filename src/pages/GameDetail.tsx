@@ -116,7 +116,8 @@ export default function GameDetail() {
   const me = currentUser?.id
   const mine = [...confirmed, ...waiting].find((entry) => idOf(entry) === me)
   const myPosition = waiting.findIndex((entry) => idOf(entry) === me) + 1
-  const isOrganiser = Boolean(me && String(game.organiserId) === me)
+  const organiserId = typeof game.organiserId === 'object' ? game.organiserId._id : String(game.organiserId ?? '')
+  const isOrganiser = Boolean(me && organiserId === me)
   const isCancelled = game.status === 'cancelled'
   const finished = hasFinished({ ...game, startsAt: new Date(game.startsAt) })
   const spots = game.spotsLeft

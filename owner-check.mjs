@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core'
+const FE='https://malaab-web-dev-project-2-kfc.vercel.app'
+const b=await chromium.launch({executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:true,args:['--no-sandbox']})
+const p=await b.newPage()
+await p.goto(FE+'/signin?next=%2Fgames%2Fg1',{waitUntil:'domcontentloaded',timeout:120000})
+await p.getByLabel('University email').fill('kevin.assi@lau.edu')
+await p.getByLabel('Password').fill('malaab2026')
+await p.getByRole('button',{name:'Sign in',exact:true}).click()
+await p.waitForURL(u=>u.pathname==='/games/g1',{timeout:60000})
+await p.getByRole('heading',{name:'The roster'}).waitFor({state:'visible'})
+await p.waitForTimeout(1000)
+const body=(await p.locator('main').innerText()).toUpperCase()
+console.log('organiser bar:',body.includes('YOU ARE ORGANISING THIS'))
+console.log('edit link:',await p.getByRole('link',{name:'Edit game'}).count())
+console.log('remove controls:',await p.getByRole('button',{name:/Remove .* from the roster/}).count())
+console.log('cancel button:',await p.getByRole('button',{name:'Cancel game'}).count())
+console.log('body snippet:',body.slice(0,320).replace(/\n/g,' | '))
+await b.close()
