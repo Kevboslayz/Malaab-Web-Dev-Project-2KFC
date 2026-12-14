@@ -45,7 +45,8 @@ export default function ApiRoster({
         <span className="flex-1"></span>
         <span className="flex items-center gap-3">
           <span className="font-display tabular-nums tracking-wide text-2xl text-ink">
-            {confirmed.length}<span className="text-muted">/{game.playersNeeded}</span>
+            {confirmed.length}
+            <span className="text-muted">/{game.playersNeeded}</span>
           </span>
           <span className={badge.className}>{badge.label}</span>
         </span>
@@ -55,7 +56,9 @@ export default function ApiRoster({
         <div className="flex flex-wrap gap-2.5">
           {confirmed.map((entry) => {
             const name = playerName(entry)
-            const isYou = String(typeof entry.playerId === 'object' ? entry.playerId._id : entry.playerId) === viewerId
+            const isYou =
+              String(typeof entry.playerId === 'object' ? entry.playerId._id : entry.playerId) ===
+              viewerId
             const classes = isYou
               ? 'flex h-14 w-14 flex-none items-center justify-center rounded-full text-xs font-bold bg-brand-400 text-[#06120C] ring-2 ring-accent-300'
               : 'flex h-14 w-14 flex-none items-center justify-center rounded-full text-xs font-bold bg-brand-500/20 text-brand-200 ring-2 ring-brand-500/50'
@@ -71,7 +74,12 @@ export default function ApiRoster({
                 {initials(name)}
               </button>
             ) : (
-              <span key={entry._id} title={isYou ? 'you' : name} aria-label={name} className={classes}>
+              <span
+                key={entry._id}
+                title={isYou ? 'you' : name}
+                aria-label={name}
+                className={classes}
+              >
                 {initials(name)}
               </span>
             )
@@ -97,7 +105,9 @@ export default function ApiRoster({
           <ol className="mt-3 space-y-2">
             {waiting.map((entry, index) => {
               const name = playerName(entry)
-              const isYou = String(typeof entry.playerId === 'object' ? entry.playerId._id : entry.playerId) === viewerId
+              const isYou =
+                String(typeof entry.playerId === 'object' ? entry.playerId._id : entry.playerId) ===
+                viewerId
               return (
                 <li
                   key={entry._id}
@@ -115,10 +125,16 @@ export default function ApiRoster({
                   </span>
                   <span className="min-w-0 truncate text-sm text-ink">{name}</span>
                   {isYou && (
-                    <span className="ml-auto text-xs font-semibold uppercase tracking-wide text-accent-300">you</span>
+                    <span className="ml-auto text-xs font-semibold uppercase tracking-wide text-accent-300">
+                      you
+                    </span>
                   )}
                   {canRemove && onRemove && !isYou && (
-                    <button type="button" onClick={() => onRemove(entry)} className="ml-auto text-xs font-semibold text-muted hover:text-red-300">
+                    <button
+                      type="button"
+                      onClick={() => onRemove(entry)}
+                      className="ml-auto text-xs font-semibold text-muted hover:text-red-300"
+                    >
                       Remove
                     </button>
                   )}

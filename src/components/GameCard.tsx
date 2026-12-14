@@ -124,7 +124,8 @@ export default function GameCard({ game }: { game: Game }) {
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
         <span className="font-display tabular-nums tracking-wide text-xl text-ink">
-          {confirmed}<span className="text-muted">/{game.playersNeeded}</span>
+          {confirmed}
+          <span className="text-muted">/{game.playersNeeded}</span>
         </span>
         {action && <span className="relative z-10">{action}</span>}
       </div>

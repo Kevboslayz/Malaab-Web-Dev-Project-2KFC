@@ -1,5 +1,16 @@
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth']
+const ORDINALS = [
+  'first',
+  'second',
+  'third',
+  'fourth',
+  'fifth',
+  'sixth',
+  'seventh',
+  'eighth',
+  'ninth',
+  'tenth',
+]
 
 export const ordinal = (n: number) => ORDINALS[n - 1] ?? `#${n}`
 
@@ -31,7 +42,6 @@ export function isToday(date: Date) {
 
 export function hasFinished(game: { status: string; startsAt: Date; durationMinutes: number }) {
   return (
-    game.status === 'played' ||
-    game.startsAt.getTime() + game.durationMinutes * 60_000 < Date.now()
+    game.status === 'played' || game.startsAt.getTime() + game.durationMinutes * 60_000 < Date.now()
   )
 }

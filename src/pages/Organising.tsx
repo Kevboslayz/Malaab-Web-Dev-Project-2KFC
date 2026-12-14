@@ -25,7 +25,8 @@ import type { Game, Signup, Venue } from '../data/mockData'
 type OrganisedGame = { game: Game; venue: Venue }
 
 function hasFinished(game: { status: string; startsAt: Date | string; durationMinutes: number }) {
-  const startsAt = game.startsAt instanceof Date ? game.startsAt.getTime() : new Date(game.startsAt).getTime()
+  const startsAt =
+    game.startsAt instanceof Date ? game.startsAt.getTime() : new Date(game.startsAt).getTime()
   return game.status === 'played' || startsAt + game.durationMinutes * 60_000 < Date.now()
 }
 
@@ -38,8 +39,12 @@ function formatWhen(date: Date) {
   const diff = Math.round((day.getTime() - today.getTime()) / 86_400_000)
   if (diff === 0) return `${date.getHours() >= 17 ? 'Tonight' : 'Today'} ${time}`
   if (diff === 1) return `Tomorrow ${time}`
-  if (diff > 1 && diff < 7) return `${date.toLocaleDateString('en-GB', { weekday: 'long' })} ${time}`
-  return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ` ${time}`
+  if (diff > 1 && diff < 7)
+    return `${date.toLocaleDateString('en-GB', { weekday: 'long' })} ${time}`
+  return (
+    date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) +
+    ` ${time}`
+  )
 }
 
 export default function Organising() {
@@ -53,7 +58,9 @@ export default function Organising() {
   if (!ready) {
     return (
       <Layout footerCode="CSC443-F26 · T07 · S06 · rev A">
-        <p role="status" className="text-sm text-muted">Checking your sign-in…</p>
+        <p role="status" className="text-sm text-muted">
+          Checking your sign-in…
+        </p>
       </Layout>
     )
   }
@@ -70,7 +77,10 @@ export default function Organising() {
             The games you organise and the queues you manage show up here.
           </p>
           <div className="mt-8">
-            <Link to="/signin?next=%2Fmy-games%2Forganising" className={`${primaryButton} ${sizeSmall}`}>
+            <Link
+              to="/signin?next=%2Fmy-games%2Forganising"
+              className={`${primaryButton} ${sizeSmall}`}
+            >
               Sign in
             </Link>
           </div>
@@ -82,7 +92,10 @@ export default function Organising() {
   if (hasApi) return <ApiOrganisingDashboard currentUser={currentUser} />
 
   const organisedGames = games
-    .filter((game) => game.organiserId === currentUser.id && game.status !== 'cancelled' && !hasFinished(game))
+    .filter(
+      (game) =>
+        game.organiserId === currentUser.id && game.status !== 'cancelled' && !hasFinished(game),
+    )
     .flatMap((game): OrganisedGame[] => {
       const venue = venues.find((item) => item.id === game.venueId)
       return venue ? [{ game, venue }] : []
@@ -91,7 +104,8 @@ export default function Organising() {
 
   function removePlayer() {
     if (!pendingSignup) return
-    const removedName = users.find((user) => user.id === pendingSignup.signup.playerId)?.name ?? 'The player'
+    const removedName =
+      users.find((user) => user.id === pendingSignup.signup.playerId)?.name ?? 'The player'
     const promoted = cancelSignup(pendingSignup.signup.id)
     setNotice(
       promoted
@@ -108,17 +122,24 @@ export default function Organising() {
         <nav className="flex gap-8" aria-label="My games">
           <NavLink
             to="/my-games/organising"
-            className={({ isActive }) => isActive
-              ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
-              : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'}
+            className={({ isActive }) =>
+              isActive
+                ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
+                : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'
+            }
           >
-            Organising <span className="ml-2 font-display tabular-nums text-base text-muted">{organisedGames.length}</span>
+            Organising{' '}
+            <span className="ml-2 font-display tabular-nums text-base text-muted">
+              {organisedGames.length}
+            </span>
           </NavLink>
           <NavLink
             to="/my-games/playing"
-            className={({ isActive }) => isActive
-              ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
-              : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'}
+            className={({ isActive }) =>
+              isActive
+                ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
+                : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'
+            }
           >
             Playing
           </NavLink>
@@ -126,7 +147,11 @@ export default function Organising() {
       </div>
 
       {notice && (
-        <div role="status" aria-live="polite" className="mt-5 max-w-xl rounded-card border border-brand-500/50 bg-surface p-4 text-sm text-muted">
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-5 max-w-xl rounded-card border border-brand-500/50 bg-surface p-4 text-sm text-muted"
+        >
           {notice}
         </div>
       )}
@@ -140,7 +165,9 @@ export default function Organising() {
             Book a pitch, put it up here, and let the roster fill itself.
           </p>
           <div className="mt-8">
-            <Link to="/create" className={`${primaryButton} ${sizeSmall}`}>Start a game</Link>
+            <Link to="/create" className={`${primaryButton} ${sizeSmall}`}>
+              Start a game
+            </Link>
           </div>
         </div>
       ) : (
@@ -154,25 +181,34 @@ export default function Organising() {
               <li key={game.id} className="rounded-card border border-line bg-surface px-5 py-4">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-xl uppercase leading-none tracking-wide text-ink">{venue.name}</span>
+                    <span className="block font-display text-xl uppercase leading-none tracking-wide text-ink">
+                      {venue.name}
+                    </span>
                     <span className="mt-2 block text-xs text-muted">
-                      {formatWhen(game.startsAt)} · {game.sport.toLowerCase()} · ${game.costPerPlayer} a player
+                      {formatWhen(game.startsAt)} · {game.sport.toLowerCase()} · $
+                      {game.costPerPlayer} a player
                     </span>
                   </span>
                   <span className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
                     <span className="flex items-center gap-3">
                       <span className="font-display tabular-nums text-2xl text-ink">
-                        {confirmed.length}<span className="text-muted">/{game.playersNeeded}</span>
+                        {confirmed.length}
+                        <span className="text-muted">/{game.playersNeeded}</span>
                       </span>
                       <span className={remaining > 0 ? badgeQueue : badgeMuted}>
-                        {remaining > 0 ? `${remaining} ${remaining === 1 ? 'spot' : 'spots'}` : 'Full'}
+                        {remaining > 0
+                          ? `${remaining} ${remaining === 1 ? 'spot' : 'spots'}`
+                          : 'Full'}
                       </span>
                     </span>
                     {waiting.length > 0 && (
                       <span className={badgeQueue}>{waiting.length} waiting</span>
                     )}
                     <span className="flex-1 sm:flex-none" />
-                    <Link to={`/create?edit=${encodeURIComponent(game.id)}`} className={`${secondaryButton} ${sizeSmall}`}>
+                    <Link
+                      to={`/create?edit=${encodeURIComponent(game.id)}`}
+                      className={`${secondaryButton} ${sizeSmall}`}
+                    >
                       Edit
                     </Link>
                     <button
@@ -209,9 +245,14 @@ export default function Organising() {
                                 {initials(player?.name ?? '?')}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-sm text-ink">{player?.name ?? 'Unknown player'}{isOrganiser ? ' · organiser' : ''}</span>
+                                <span className="block text-sm text-ink">
+                                  {player?.name ?? 'Unknown player'}
+                                  {isOrganiser ? ' · organiser' : ''}
+                                </span>
                                 <span className="text-xs text-muted">
-                                  {signup.status === 'confirmed' ? 'Confirmed' : `Queue · ${index - confirmed.length + 1}`}
+                                  {signup.status === 'confirmed'
+                                    ? 'Confirmed'
+                                    : `Queue · ${index - confirmed.length + 1}`}
                                 </span>
                               </span>
                               {!isOrganiser && (
@@ -278,7 +319,9 @@ function apiPlayerName(signup: ApiGameSignup) {
 }
 
 function apiPlayerId(signup: ApiGameSignup) {
-  return typeof signup.playerId === 'string' ? signup.playerId : signup.playerId?._id ?? signup.player?._id
+  return typeof signup.playerId === 'string'
+    ? signup.playerId
+    : (signup.playerId?._id ?? signup.player?._id)
 }
 
 function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
@@ -308,7 +351,8 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
         if (active) setGames(result)
       })
       .catch((error: unknown) => {
-        if (active) setLoadError(error instanceof Error ? error.message : 'Could not load your games.')
+        if (active)
+          setLoadError(error instanceof Error ? error.message : 'Could not load your games.')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -350,8 +394,7 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
     setWorking(true)
     try {
       const result = await apiCancelSignup(signup._id)
-      const promotedName =
-        result?.promoted?.playerName ?? result?.promoted?.player?.name
+      const promotedName = result?.promoted?.playerName ?? result?.promoted?.player?.name
       setNotice({
         message: promotedName
           ? `${playerName} was removed. ${promotedName} moved up from the queue.`
@@ -365,7 +408,10 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
       } catch (error: unknown) {
         setRosterErrors((previous) => ({
           ...previous,
-          [game._id]: error instanceof Error ? error.message : 'Player was removed, but the roster could not refresh.',
+          [game._id]:
+            error instanceof Error
+              ? error.message
+              : 'Player was removed, but the roster could not refresh.',
         }))
       }
     } catch (error: unknown) {
@@ -405,17 +451,24 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
         <nav className="flex gap-8" aria-label="My games">
           <NavLink
             to="/my-games/organising"
-            className={({ isActive }) => isActive
-              ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
-              : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'}
+            className={({ isActive }) =>
+              isActive
+                ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
+                : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'
+            }
           >
-            Organising <span className="ml-2 font-display tabular-nums text-base text-muted">{organisedGames.length}</span>
+            Organising{' '}
+            <span className="ml-2 font-display tabular-nums text-base text-muted">
+              {organisedGames.length}
+            </span>
           </NavLink>
           <NavLink
             to="/my-games/playing"
-            className={({ isActive }) => isActive
-              ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
-              : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'}
+            className={({ isActive }) =>
+              isActive
+                ? 'border-b-2 border-accent-300 pb-3 font-display text-lg uppercase tracking-wide text-ink'
+                : 'border-b-2 border-transparent pb-3 font-display text-lg uppercase tracking-wide text-muted hover:text-ink'
+            }
           >
             Playing
           </NavLink>
@@ -423,18 +476,32 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
       </div>
 
       {notice && (
-        <p role={notice.error ? 'alert' : 'status'} aria-live="polite" className={`mt-5 max-w-xl rounded-card border bg-surface p-4 text-sm ${notice.error ? 'border-red-500/40 text-red-200' : 'border-brand-500/50 text-muted'}`}>
+        <p
+          role={notice.error ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`mt-5 max-w-xl rounded-card border bg-surface p-4 text-sm ${notice.error ? 'border-red-500/40 text-red-200' : 'border-brand-500/50 text-muted'}`}
+        >
           {notice.message}
         </p>
       )}
 
       {loading ? (
-        <p role="status" className="mt-6 text-sm text-muted">Loading the games you organise…</p>
+        <p role="status" className="mt-6 text-sm text-muted">
+          Loading the games you organise…
+        </p>
       ) : loadError ? (
         <div className="mt-6 rounded-card border border-red-500/40 bg-red-500/10 px-6 py-10">
-          <h2 className="font-display text-2xl uppercase text-red-200">Your games would not load</h2>
-          <p role="alert" className="mt-3 text-sm text-red-200/80">{loadError}</p>
-          <button type="button" onClick={() => setRefresh((value) => value + 1)} className={`${primaryButton} ${sizeSmall} mt-5`}>
+          <h2 className="font-display text-2xl uppercase text-red-200">
+            Your games would not load
+          </h2>
+          <p role="alert" className="mt-3 text-sm text-red-200/80">
+            {loadError}
+          </p>
+          <button
+            type="button"
+            onClick={() => setRefresh((value) => value + 1)}
+            className={`${primaryButton} ${sizeSmall} mt-5`}
+          >
             Try again
           </button>
         </div>
@@ -447,7 +514,9 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
             Book a pitch, put it up here, and let the roster fill itself.
           </p>
           <div className="mt-8">
-            <Link to="/create" className={`${primaryButton} ${sizeSmall}`}>Start a game</Link>
+            <Link to="/create" className={`${primaryButton} ${sizeSmall}`}>
+              Start a game
+            </Link>
           </div>
         </div>
       ) : (
@@ -465,21 +534,28 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
                       {game.venue?.name ?? 'Venue unavailable'}
                     </span>
                     <span className="mt-2 block text-xs text-muted">
-                      {formatWhen(new Date(game.startsAt))} · {game.sport.toLowerCase()} · ${game.costPerPlayer} a player
+                      {formatWhen(new Date(game.startsAt))} · {game.sport.toLowerCase()} · $
+                      {game.costPerPlayer} a player
                     </span>
                   </span>
                   <span className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
                     <span className="flex items-center gap-3">
                       <span className="font-display tabular-nums text-2xl text-ink">
-                        {game.confirmed}<span className="text-muted">/{game.playersNeeded}</span>
+                        {game.confirmed}
+                        <span className="text-muted">/{game.playersNeeded}</span>
                       </span>
                       <span className={remaining > 0 ? badgeQueue : badgeMuted}>
-                        {remaining > 0 ? `${remaining} ${remaining === 1 ? 'spot' : 'spots'}` : 'Full'}
+                        {remaining > 0
+                          ? `${remaining} ${remaining === 1 ? 'spot' : 'spots'}`
+                          : 'Full'}
                       </span>
                     </span>
                     {waiting > 0 && <span className={badgeQueue}>{waiting} waiting</span>}
                     <span className="flex-1 sm:flex-none" />
-                    <Link to={`/create?edit=${encodeURIComponent(game._id)}`} className={`${secondaryButton} ${sizeSmall}`}>
+                    <Link
+                      to={`/create?edit=${encodeURIComponent(game._id)}`}
+                      className={`${secondaryButton} ${sizeSmall}`}
+                    >
                       Edit
                     </Link>
                     <button
@@ -504,9 +580,13 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
                   <div className="mt-5 border-t border-line pt-4">
                     <h2 className="text-sm font-semibold text-ink">Roster and queue</h2>
                     {rosterLoading === game._id ? (
-                      <p role="status" className="mt-3 text-xs text-muted">Loading roster…</p>
+                      <p role="status" className="mt-3 text-xs text-muted">
+                        Loading roster…
+                      </p>
                     ) : rosterErrors[game._id] ? (
-                      <p role="alert" className="mt-3 text-xs text-red-300">{rosterErrors[game._id]}</p>
+                      <p role="alert" className="mt-3 text-xs text-red-300">
+                        {rosterErrors[game._id]}
+                      </p>
                     ) : roster.length === 0 ? (
                       <p className="mt-3 text-xs text-muted">No players have joined yet.</p>
                     ) : (
@@ -520,7 +600,10 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
                                 {initials(name)}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-sm text-ink">{name}{isOrganiser ? ' · organiser' : ''}</span>
+                                <span className="block text-sm text-ink">
+                                  {name}
+                                  {isOrganiser ? ' · organiser' : ''}
+                                </span>
                                 <span className="text-xs text-muted">
                                   {signup.status === 'confirmed'
                                     ? 'Confirmed'
@@ -530,7 +613,9 @@ function ApiOrganisingDashboard({ currentUser }: ApiOrganisingProps) {
                               {!isOrganiser && (
                                 <button
                                   type="button"
-                                  onClick={() => setPendingSignup({ game, signup, playerName: name })}
+                                  onClick={() =>
+                                    setPendingSignup({ game, signup, playerName: name })
+                                  }
                                   className={`${secondaryButton} ${sizeSmall}`}
                                 >
                                   Remove

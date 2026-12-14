@@ -51,7 +51,12 @@ export default function FilterBar({
         <label htmlFor="sp" className={fieldLabel}>
           Sport
         </label>
-        <select id="sp" className={selectClass} value={sport} onChange={(event) => onSport(event.target.value)}>
+        <select
+          id="sp"
+          className={selectClass}
+          value={sport}
+          onChange={(event) => onSport(event.target.value)}
+        >
           <option value="Any">Any</option>
           <option value="Football">Football</option>
           <option value="Basketball">Basketball</option>
@@ -62,7 +67,12 @@ export default function FilterBar({
         <label htmlFor="dt" className={fieldLabel}>
           When
         </label>
-        <select id="dt" className={selectClass} value={when} onChange={(event) => onWhen(event.target.value)}>
+        <select
+          id="dt"
+          className={selectClass}
+          value={when}
+          onChange={(event) => onWhen(event.target.value)}
+        >
           <option value="Next 7 days">Next 7 days</option>
           <option value="Tonight">Tonight</option>
           <option value="Weekend">Weekend</option>
@@ -72,7 +82,12 @@ export default function FilterBar({
         <label htmlFor="lv" className={fieldLabel}>
           Level
         </label>
-        <select id="lv" className={selectClass} value={level} onChange={(event) => onLevel(event.target.value)}>
+        <select
+          id="lv"
+          className={selectClass}
+          value={level}
+          onChange={(event) => onLevel(event.target.value)}
+        >
           <option value="Any">Any</option>
           <option value="Casual">Casual</option>
           <option value="Competitive">Competitive</option>

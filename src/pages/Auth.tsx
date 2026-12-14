@@ -81,7 +81,9 @@ export default function Auth({ mode }: { mode: Mode }) {
 function CardHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="border-b border-line px-7 py-5">
-      <h2 className="font-display text-3xl uppercase leading-none tracking-wide text-ink">{title}</h2>
+      <h2 className="font-display text-3xl uppercase leading-none tracking-wide text-ink">
+        {title}
+      </h2>
       <p className="mt-2 text-sm text-muted">{subtitle}</p>
     </div>
   )
@@ -141,21 +143,34 @@ function SignInForm({ next, switchTo }: { next: string; switchTo: string }) {
       <CardHeader title="Sign in" subtitle="To take a spot or start a game." />
       <form noValidate onSubmit={handleSubmit} className="space-y-5 px-7 py-6" aria-busy={busy}>
         {sessionExpired && !rejected && !failure && (
-          <div role="status" className="rounded-card border border-accent-300/40 bg-accent-300/10 px-5 py-4">
+          <div
+            role="status"
+            className="rounded-card border border-accent-300/40 bg-accent-300/10 px-5 py-4"
+          >
             <p className="text-sm font-semibold text-accent-200">Your sign-in has expired</p>
             <p className="mt-1 text-xs text-muted">Sign in again to carry on where you were.</p>
           </div>
         )}
         {failure && (
-          <div role="alert" className="rounded-card border border-red-500/40 bg-red-500/10 px-5 py-4">
+          <div
+            role="alert"
+            className="rounded-card border border-red-500/40 bg-red-500/10 px-5 py-4"
+          >
             <p className="text-sm font-semibold text-red-200">Could not sign you in</p>
             <p className="mt-1 text-xs text-red-200/70">{failure}</p>
           </div>
         )}
         {rejected && (
-          <div role="alert" className="rounded-card border border-red-500/40 bg-red-500/10 px-5 py-4">
-            <p className="text-sm font-semibold text-red-200">That email and password do not match</p>
-            <p className="mt-1 text-xs text-red-200/70">Check both and try again, or reset your password.</p>
+          <div
+            role="alert"
+            className="rounded-card border border-red-500/40 bg-red-500/10 px-5 py-4"
+          >
+            <p className="text-sm font-semibold text-red-200">
+              That email and password do not match
+            </p>
+            <p className="mt-1 text-xs text-red-200/70">
+              Check both and try again, or reset your password.
+            </p>
           </div>
         )}
         <Field
@@ -211,7 +226,12 @@ function SignUpForm({ next, switchTo }: { next: string; switchTo: string }) {
   const navigate = useNavigate()
 
   const [values, setValues] = useState({ name: '', email: '', sports: '', password: '' })
-  const [touched, setTouched] = useState({ name: false, email: false, sports: false, password: false })
+  const [touched, setTouched] = useState({
+    name: false,
+    email: false,
+    sports: false,
+    password: false,
+  })
   const [submitted, setSubmitted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
@@ -297,7 +317,10 @@ function SignUpForm({ next, switchTo }: { next: string; switchTo: string }) {
       />
       <form noValidate onSubmit={handleSubmit} className="space-y-5 px-7 py-6" aria-busy={busy}>
         {failure && (
-          <div role="alert" className="rounded-card border border-red-500/40 bg-red-500/10 px-5 py-4">
+          <div
+            role="alert"
+            className="rounded-card border border-red-500/40 bg-red-500/10 px-5 py-4"
+          >
             <p className="text-sm font-semibold text-red-200">Could not create your account</p>
             <p className="mt-1 text-xs text-red-200/70">{failure}</p>
           </div>

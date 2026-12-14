@@ -1,0 +1,10 @@
+node_modules
+dist
+package-lock.json
+*.md
+docs
+topic-07-pickup-games
+src/fonts.css
+.env
+.env.*
+*.pdf

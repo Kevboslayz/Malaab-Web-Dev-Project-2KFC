@@ -56,7 +56,13 @@ function classify(input: {
   organisedByMe: boolean
 }): Kind | null {
   if (input.gameStatus === 'cancelled') return 'cancelled'
-  if (hasFinished({ status: input.gameStatus, startsAt: input.startsAt, durationMinutes: input.durationMinutes })) {
+  if (
+    hasFinished({
+      status: input.gameStatus,
+      startsAt: input.startsAt,
+      durationMinutes: input.durationMinutes,
+    })
+  ) {
     // Only people who actually had a place played the game.
     return input.signupStatus === 'confirmed' ? 'played' : null
   }
@@ -118,7 +124,10 @@ export default function Playing() {
       .then((list) => {
         const mine = list.filter((g) => {
           const organiser = (g as { organiserId?: unknown }).organiserId
-          const id = typeof organiser === 'object' && organiser ? (organiser as { _id: string })._id : organiser
+          const id =
+            typeof organiser === 'object' && organiser
+              ? (organiser as { _id: string })._id
+              : organiser
           return id === currentUser.id && !hasFinished({ ...g, startsAt: new Date(g.startsAt) })
         })
         setOrganisingCount(mine.length)
@@ -191,7 +200,13 @@ export default function Playing() {
 
   if (hasApi) {
     rows = rowsFromApi(api.signups, me).sort(compareRows)
-    state = api.loading ? 'loading' : api.error ? 'error' : rows.length === 0 ? 'empty' : 'populated'
+    state = api.loading
+      ? 'loading'
+      : api.error
+        ? 'error'
+        : rows.length === 0
+          ? 'empty'
+          : 'populated'
     if (api.error) errorMessage = api.error
     tabCount = organisingCount
   } else {
@@ -230,7 +245,9 @@ export default function Playing() {
           : rows.length === 0
             ? 'empty'
             : 'populated'
-    tabCount = games.filter((g) => g.organiserId === me && g.status !== 'cancelled' && !hasFinished(g)).length
+    tabCount = games.filter(
+      (g) => g.organiserId === me && g.status !== 'cancelled' && !hasFinished(g),
+    ).length
   }
 
   function retry() {
@@ -249,7 +266,10 @@ export default function Playing() {
 
     if (!hasApi) {
       const promoted = cancelSignup(row.signupId)
-      setNotice({ tone: 'success', text: doneMessage(row, promoted ? nameOf(promoted.playerId) : null) })
+      setNotice({
+        tone: 'success',
+        text: doneMessage(row, promoted ? nameOf(promoted.playerId) : null),
+      })
       return
     }
 
@@ -258,13 +278,18 @@ export default function Playing() {
     try {
       const result = await cancelSignupRequest(row.signupId)
       const promoted = result?.promoted
-      const promotedName = promoted ? (promoted.playerName ?? promoted.player?.name ?? 'The next player') : null
+      const promotedName = promoted
+        ? (promoted.playerName ?? promoted.player?.name ?? 'The next player')
+        : null
       setNotice({ tone: 'success', text: doneMessage(row, promotedName) })
       api.reload()
     } catch (err) {
       // Show the server's own reason (401 also signs you out via AuthContext).
       const reason = err instanceof Error ? err.message : 'Something went wrong.'
-      setNotice({ tone: 'failure', text: `Could not ${row.kind === 'in' ? 'drop you out' : 'take you out of the queue'}. ${reason}` })
+      setNotice({
+        tone: 'failure',
+        text: `Could not ${row.kind === 'in' ? 'drop you out' : 'take you out of the queue'}. ${reason}`,
+      })
       // The list may be out of date (someone else changed it), so refresh it.
       api.reload()
     } finally {
@@ -284,10 +309,16 @@ export default function Playing() {
 
       <div className="mt-7 border-b border-line">
         <nav className="flex gap-8" aria-label="My games">
-          <NavLink to="/my-games/organising" className={({ isActive }) => (isActive ? tabActive : tabInactive)}>
+          <NavLink
+            to="/my-games/organising"
+            className={({ isActive }) => (isActive ? tabActive : tabInactive)}
+          >
             Organising {tabCount !== null && <span className={tabCountClass}>{tabCount}</span>}
           </NavLink>
-          <NavLink to="/my-games/playing" className={({ isActive }) => (isActive ? tabActive : tabInactive)}>
+          <NavLink
+            to="/my-games/playing"
+            className={({ isActive }) => (isActive ? tabActive : tabInactive)}
+          >
             Playing {state === 'populated' && <span className={tabCountClass}>{rows.length}</span>}
           </NavLink>
         </nav>
@@ -303,7 +334,9 @@ export default function Playing() {
             <div className="flex items-start gap-3">
               <span
                 className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full text-[11px] font-bold ${
-                  notice.tone === 'success' ? 'bg-brand-400 text-[#06120C]' : 'bg-red-500 text-[#140404]'
+                  notice.tone === 'success'
+                    ? 'bg-brand-400 text-[#06120C]'
+                    : 'bg-red-500 text-[#140404]'
                 }`}
               >
                 {notice.tone === 'success' ? '✓' : '!'}
@@ -406,7 +439,15 @@ function LoadingRows() {
   )
 }
 
-function PlayingRow({ row, working, onLeave }: { row: Row; working: boolean; onLeave: () => void }) {
+function PlayingRow({
+  row,
+  working,
+  onLeave,
+}: {
+  row: Row
+  working: boolean
+  onLeave: () => void
+}) {
   const { kind, position } = row
   const when = formatWhen(row.startsAt)
 

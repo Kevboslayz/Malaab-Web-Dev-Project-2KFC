@@ -53,7 +53,13 @@ export type ApiGameInput = {
   notes: string
 }
 
-export type GameFilters = { q?: string; sport?: string; level?: string; when?: string; venueId?: string }
+export type GameFilters = {
+  q?: string
+  sport?: string
+  level?: string
+  when?: string
+  venueId?: string
+}
 
 const base = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || ''
 

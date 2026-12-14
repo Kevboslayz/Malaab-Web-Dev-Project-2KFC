@@ -6,7 +6,14 @@ import { fetchGame, fetchVenues, hasApi, type ApiGame, type ApiVenue } from '../
 import ConfirmDialog from '../components/ConfirmDialog'
 import Field from '../components/Field'
 import Layout from '../components/Layout'
-import { fieldLabel, inputValid, pageTitle, primaryButton, secondaryButton, sizeNormal } from '../components/ui'
+import {
+  fieldLabel,
+  inputValid,
+  pageTitle,
+  primaryButton,
+  secondaryButton,
+  sizeNormal,
+} from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useGames } from '../context/GamesContext'
 import type { Game, Venue } from '../data/mockData'
@@ -114,7 +121,8 @@ export default function CreateGame() {
         if (loadedGame) setValues(valuesForApi(loadedGame))
       })
       .catch((error: unknown) => {
-        if (active) setLoadError(error instanceof Error ? error.message : 'Could not load the game form.')
+        if (active)
+          setLoadError(error instanceof Error ? error.message : 'Could not load the game form.')
       })
       .finally(() => {
         if (active) setDataLoading(false)
@@ -128,7 +136,9 @@ export default function CreateGame() {
   if (!ready || (hasApi && currentUser && dataLoading)) {
     return (
       <Layout footerCode="CSC443-F26 · T07 · S05 · rev A">
-        <p role="status" className="text-sm text-muted">Loading the game form…</p>
+        <p role="status" className="text-sm text-muted">
+          Loading the game form…
+        </p>
       </Layout>
     )
   }
@@ -144,7 +154,9 @@ export default function CreateGame() {
     return (
       <Layout footerCode="CSC443-F26 · T07 · S05 · rev A">
         <h1 className={pageTitle}>Game form unavailable</h1>
-        <p role="alert" className="mt-4 max-w-prose text-sm text-red-300">{loadError}</p>
+        <p role="alert" className="mt-4 max-w-prose text-sm text-red-300">
+          {loadError}
+        </p>
         <Link to="/my-games/organising" className={`${primaryButton} ${sizeNormal} mt-7`}>
           Back to organising
         </Link>
@@ -169,14 +181,15 @@ export default function CreateGame() {
   const formGame = hasApi ? apiGame : existingGame
   const formVenues: (Venue | ApiVenue)[] = hasApi ? apiVenues : venues
   const selectedVenue = formVenues.find((venue) => idOfVenue(venue) === values.venueId)
-  const initialValues =
-    hasApi && apiGame ? valuesForApi(apiGame) : valuesFor(existingGame)
+  const initialValues = hasApi && apiGame ? valuesForApi(apiGame) : valuesFor(existingGame)
   const hasChanges = JSON.stringify(values) !== JSON.stringify(initialValues)
   const confirmedCount = hasApi
-    ? apiGame?.confirmed ?? 0
+    ? (apiGame?.confirmed ?? 0)
     : existingGame
-    ? signups.filter((signup) => signup.gameId === existingGame.id && signup.status === 'confirmed').length
-    : 0
+      ? signups.filter(
+          (signup) => signup.gameId === existingGame.id && signup.status === 'confirmed',
+        ).length
+      : 0
 
   function setValue<Key extends keyof Values>(key: Key, value: Values[Key]) {
     setValues((previous) => ({ ...previous, [key]: value }))
@@ -307,7 +320,9 @@ export default function CreateGame() {
       <form noValidate onSubmit={handleSubmit} className="mt-9 max-w-3xl space-y-7">
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="game-venueId" className={fieldLabel}>Venue</label>
+            <label htmlFor="game-venueId" className={fieldLabel}>
+              Venue
+            </label>
             <select
               id="game-venueId"
               value={values.venueId}
@@ -324,20 +339,34 @@ export default function CreateGame() {
             >
               <option value="">Select a venue</option>
               {formVenues.map((venue) => (
-                <option key={idOfVenue(venue)} value={idOfVenue(venue)}>{venue.name} · {venue.area}</option>
+                <option key={idOfVenue(venue)} value={idOfVenue(venue)}>
+                  {venue.name} · {venue.area}
+                </option>
               ))}
             </select>
             <p
               id={showError('venueId') ? 'game-venueId-msg' : 'game-venueId-hint'}
-              className={showError('venueId') ? 'text-xs font-semibold text-red-300' : 'text-xs text-muted'}
+              className={
+                showError('venueId') ? 'text-xs font-semibold text-red-300' : 'text-xs text-muted'
+              }
             >
-              {showError('venueId') ?? (selectedVenue ? `Capacity: ${selectedVenue.maxPlayers} players.` : 'Capacity comes from the venue.')}
+              {showError('venueId') ??
+                (selectedVenue
+                  ? `Capacity: ${selectedVenue.maxPlayers} players.`
+                  : 'Capacity comes from the venue.')}
             </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="game-sport" className={fieldLabel}>Sport</label>
-            <input id="game-sport" value={selectedVenue?.sport ?? 'Choose a venue'} readOnly className={inputValid} />
+            <label htmlFor="game-sport" className={fieldLabel}>
+              Sport
+            </label>
+            <input
+              id="game-sport"
+              value={selectedVenue?.sport ?? 'Choose a venue'}
+              readOnly
+              className={inputValid}
+            />
           </div>
 
           <Field
@@ -363,7 +392,11 @@ export default function CreateGame() {
             value={values.playersNeeded}
             onChange={(value) => setValue('playersNeeded', value)}
             error={showError('playersNeeded')}
-            hint={selectedVenue ? `Up to ${selectedVenue.maxPlayers} at this venue.` : 'Choose a venue to see its capacity.'}
+            hint={
+              selectedVenue
+                ? `Up to ${selectedVenue.maxPlayers} at this venue.`
+                : 'Choose a venue to see its capacity.'
+            }
           />
           <Field
             id="game-costPerPlayer"
@@ -391,11 +424,15 @@ export default function CreateGame() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted">Say honestly. Mismatched games are why people stop showing up.</p>
+          <p className="text-xs text-muted">
+            Say honestly. Mismatched games are why people stop showing up.
+          </p>
         </fieldset>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="game-notes" className={fieldLabel}>Anything else</label>
+          <label htmlFor="game-notes" className={fieldLabel}>
+            Anything else
+          </label>
           <textarea
             id="game-notes"
             rows={3}
@@ -411,13 +448,24 @@ export default function CreateGame() {
           <button type="submit" className={`${primaryButton} ${sizeNormal}`}>
             {saving ? 'Saving…' : formGame ? 'Save changes' : 'Put the game up'}
           </button>
-          <button type="button" onClick={leaveForm} disabled={saving} className={`${secondaryButton} ${sizeNormal}`}>
+          <button
+            type="button"
+            onClick={leaveForm}
+            disabled={saving}
+            className={`${secondaryButton} ${sizeNormal}`}
+          >
             Cancel
           </button>
-          {submitError && <p role="alert" className="w-full text-xs font-semibold text-red-300">{submitError}</p>}
+          {submitError && (
+            <p role="alert" className="w-full text-xs font-semibold text-red-300">
+              {submitError}
+            </p>
+          )}
           {Object.values(errors).some(Boolean) && submitted && (
             <span role="alert" className="text-xs font-semibold text-red-300">
-              {Object.values(errors).filter(Boolean).length} {Object.values(errors).filter(Boolean).length === 1 ? 'field needs' : 'fields need'} attention
+              {Object.values(errors).filter(Boolean).length}{' '}
+              {Object.values(errors).filter(Boolean).length === 1 ? 'field needs' : 'fields need'}{' '}
+              attention
             </span>
           )}
         </div>

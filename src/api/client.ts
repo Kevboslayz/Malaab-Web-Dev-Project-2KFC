@@ -52,7 +52,11 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 // ---- The one function every authenticated call uses ----------------------
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
-export async function apiRequest<T>(path: string, method: Method = 'GET', body?: unknown): Promise<T> {
+export async function apiRequest<T>(
+  path: string,
+  method: Method = 'GET',
+  body?: unknown,
+): Promise<T> {
   const token = getToken()
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -79,7 +83,10 @@ export async function apiRequest<T>(path: string, method: Method = 'GET', body?:
       clearToken()
       onUnauthorized?.()
     }
-    const error = new RequestError(response.status, data?.message || `Request failed (${response.status})`)
+    const error = new RequestError(
+      response.status,
+      data?.message || `Request failed (${response.status})`,
+    )
     error.details = data?.details
     throw error
   }
@@ -134,8 +141,7 @@ export const fetchMe = () => apiRequest<ApiUser>('/me')
 
 export const fetchMySignups = () => apiRequest<MySignup[]>('/me/signups')
 
-export const createGame = (input: ApiGameInput) =>
-  apiRequest<ApiGame>('/games', 'POST', input)
+export const createGame = (input: ApiGameInput) => apiRequest<ApiGame>('/games', 'POST', input)
 
 export const updateGame = (gameId: string, input: Partial<ApiGameInput>) =>
   apiRequest<ApiGame>(`/games/${encodeURIComponent(gameId)}`, 'PATCH', input)

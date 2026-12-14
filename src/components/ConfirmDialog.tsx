@@ -65,10 +65,20 @@ export default function ConfirmDialog({
           {body}
         </p>
         <div className="flex justify-end gap-2 border-t border-line bg-[#0E1A14] px-6 py-4">
-          <button ref={cancelRef} type="button" className={`${secondaryButton} ${sizeSmall}`} onClick={onCancel}>
+          <button
+            ref={cancelRef}
+            type="button"
+            className={`${secondaryButton} ${sizeSmall}`}
+            onClick={onCancel}
+          >
             {cancelLabel}
           </button>
-          <button ref={confirmRef} type="button" className={`${dangerButton} ${sizeSmall}`} onClick={onConfirm}>
+          <button
+            ref={confirmRef}
+            type="button"
+            className={`${dangerButton} ${sizeSmall}`}
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </button>
         </div>

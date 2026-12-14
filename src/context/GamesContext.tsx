@@ -27,10 +27,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const [games, setGames] = useState<Game[]>(seedGames)
   const [signups, setSignups] = useState<Signup[]>(seedSignups)
 
-  function createGame(
-    details: Omit<Game, 'id' | 'organiserId' | 'status'>,
-    organiserId: string,
-  ) {
+  function createGame(details: Omit<Game, 'id' | 'organiserId' | 'status'>, organiserId: string) {
     const game: Game = {
       ...details,
       id: `g${Date.now()}`,

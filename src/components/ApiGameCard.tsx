@@ -1,11 +1,5 @@
 import { Link } from 'react-router-dom'
-import {
-  badgeMuted,
-  badgeOneSpot,
-  badgeOpen,
-  secondaryButton,
-  sizeSmall,
-} from './ui'
+import { badgeMuted, badgeOneSpot, badgeOpen, secondaryButton, sizeSmall } from './ui'
 import type { ApiGame } from '../api/public'
 import { formatWhen } from '../utils/format'
 
@@ -46,7 +40,8 @@ export default function ApiGameCard({ game }: { game: ApiGame }) {
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
         <span className="font-display tabular-nums tracking-wide text-xl text-ink">
-          {game.confirmed}<span className="text-muted">/{game.playersNeeded}</span>
+          {game.confirmed}
+          <span className="text-muted">/{game.playersNeeded}</span>
         </span>
         <span className="relative z-10">
           <Link to={`/games/${game._id}`} className={`${secondaryButton} ${sizeSmall}`}>

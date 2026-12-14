@@ -35,5 +35,4 @@ export const inputInvalid = inputBase + ' border-red-500 focus:border-red-400 fo
 export const hintText = 'text-xs text-muted'
 export const errorText = 'text-xs font-semibold text-red-300'
 
-export const pageTitle =
-  'font-display text-5xl uppercase leading-[0.9] tracking-[0.01em] text-ink'
+export const pageTitle = 'font-display text-5xl uppercase leading-[0.9] tracking-[0.01em] text-ink'
