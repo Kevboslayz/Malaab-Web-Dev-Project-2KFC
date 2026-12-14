@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ApiGameCard from '../components/ApiGameCard'
 import { EmptyGames, ErrorGames, LoadingCards } from '../components/AsyncState'
@@ -14,9 +13,23 @@ import { hasFinished, isToday } from '../utils/format'
 type ViewState = 'populated' | 'loading' | 'empty' | 'error'
 const emptyFilters = { query: '', sport: 'Any', when: 'Next 7 days', level: 'Any' }
 
+// The filters live in the URL (?q=&sport=&when=&level=) so a search can be
+// shared, bookmarked and survives a reload or the back button.
+const PARAM: Record<keyof typeof emptyFilters, string> = {
+  query: 'q',
+  sport: 'sport',
+  when: 'when',
+  level: 'level',
+}
+
 export default function Browse() {
   const [params, setParams] = useSearchParams()
-  const [filters, setFilters] = useState(emptyFilters)
+  const filters = {
+    query: params.get('q') ?? emptyFilters.query,
+    sport: params.get('sport') ?? emptyFilters.sport,
+    when: params.get('when') ?? emptyFilters.when,
+    level: params.get('level') ?? emptyFilters.level,
+  }
   const legacy = useGames()
   const forced = params.get('state')
   const legacyState: ViewState =
@@ -30,8 +43,18 @@ export default function Browse() {
     level: filters.level,
   })
 
-  const set = (key: keyof typeof emptyFilters) => (value: string) =>
-    setFilters((previous) => ({ ...previous, [key]: value }))
+  const set = (key: keyof typeof emptyFilters) => (value: string) => {
+    const next = new URLSearchParams(params)
+    if (!value || value === emptyFilters[key]) next.delete(PARAM[key])
+    else next.set(PARAM[key], value)
+    setParams(next, { replace: true })
+  }
+
+  const clearFilters = () => {
+    const next = new URLSearchParams(params)
+    Object.values(PARAM).forEach((name) => next.delete(name))
+    setParams(next, { replace: true })
+  }
 
   // Phase 1 fallback list, kept while the other members migrate their routes.
   const legacyGames = legacy.games
@@ -58,7 +81,7 @@ export default function Browse() {
       onSport={set('sport')}
       onWhen={set('when')}
       onLevel={set('level')}
-      onClear={() => setFilters(emptyFilters)}
+      onClear={clearFilters}
       count={hasApi ? api.games.length : legacyGames.length}
     />
   )
@@ -117,7 +140,7 @@ export default function Browse() {
                 <h3 className="font-display text-3xl uppercase leading-[0.95] tracking-[0.01em] text-ink">Nothing matches those filters</h3>
                 <p className="mx-auto mt-4 max-w-sm text-sm text-muted">Try another area or sport, or clear the filters to see every game.</p>
                 <div className="mt-8">
-                  <button type="button" onClick={() => setFilters(emptyFilters)} className={`${secondaryButton} ${sizeSmall}`}>Clear filters</button>
+                  <button type="button" onClick={clearFilters} className={`${secondaryButton} ${sizeSmall}`}>Clear filters</button>
                 </div>
               </div>
             )}
