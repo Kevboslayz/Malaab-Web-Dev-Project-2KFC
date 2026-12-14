@@ -82,10 +82,28 @@ async function getJson<T>(path: string): Promise<T> {
   return body as T
 }
 
+// The filter bar shows labels; the API expects lowercase keys. Both forms
+// are accepted so Home can pass 'next7' directly.
+const WHEN_PARAM: Record<string, string> = {
+  'Next 7 days': 'next7',
+  Next7: 'next7',
+  next7: 'next7',
+  Tonight: 'tonight',
+  tonight: 'tonight',
+  Weekend: 'weekend',
+  weekend: 'weekend',
+}
+
 export function fetchGames(filters: GameFilters = {}) {
   const params = new URLSearchParams()
   Object.entries(filters).forEach(([key, value]) => {
-    if (value && value !== 'Any' && value !== 'Next 7 days') params.set(key, value)
+    if (!value) return
+    if (key === 'when') {
+      const mapped = WHEN_PARAM[value]
+      if (mapped) params.set('when', mapped)
+      return
+    }
+    if (value !== 'Any') params.set(key, value)
   })
   const query = params.toString()
   return getJson<ApiGame[]>(`/games${query ? `?${query}` : ''}`)
